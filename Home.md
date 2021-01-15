@@ -82,24 +82,24 @@ A `DbContext` class must be implemented for Entity Framework, below is an exampl
             modelBuilder.Entity<Stage>()
                 .HasOne<Request>()
                 .WithMany()
-                .HasForeignKey(r => r.RequestId);
+                .HasForeignKey(s => s.RequestId);
 
             modelBuilder.Entity<Stage>()
                 .HasOne<Job>()
                 .WithMany()
-                .HasForeignKey(r => r.JobId);
+                .HasForeignKey(s => s.JobId);
 
             modelBuilder.Entity<Stage>()
-                .Property(e => e.Path)
+                .Property(s => s.Path)
                 .HasConversion(
-                    v => v.ToString(),
-                    v => StagePath.Parse(v));
+                    s => s.ToString(),
+                    s => StagePath.Parse(s));
 
             modelBuilder.Entity<Request>()
-                .Property(e => e.Path)
+                .Property(s => s.Path)
                 .HasConversion(
-                    v => v.ToString(),
-                    v => StagePath.Parse(v));
+                    s => s.ToString(),
+                    s => StagePath.Parse(s));
         }
     }
 ```
