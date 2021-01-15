@@ -48,3 +48,67 @@ It implements all of the `IDataLayer` interface and provides four much simpler m
         protected override EFDbContextFactory GetDbContextFactory() => new DbContextFactory();
     }
 ```
+## `EFJob`
+There is no need to implement anything when inherited but it allows for adding to the table.
+```c#
+    public class Job : EFJob { }
+```
+## `EFRequest`
+There is no need to implement anything when inherited but it allows for adding to the table.
+```c#
+    public class Request : EFRequest { }
+```
+## `EFStage`
+There is no need to implement anything when inherited but it allows for adding to the table.
+```c#
+    public class Stage: EFStage { }
+```
+## `DbContext`
+A `DbContext` class must be implemented for Entity Framework, below is an example implementation. For more information see the Entity Framework Core documentation.
+```c#
+    public class Context : DbContext
+    {
+        public DbSet<Job> Jobs { get; set; }
+        public DbSet<Request> Requests { get; set; }
+        public DbSet<Stage> Stages { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Request>()
+                .HasOne<Job>()
+                .WithMany()
+                .HasForeignKey(r => r.JobId);
+
+            modelBuilder.Entity<Stage>()
+                .HasOne<Request>()
+                .WithMany()
+                .HasForeignKey(r => r.RequestId);
+
+            modelBuilder.Entity<Stage>()
+                .HasOne<Job>()
+                .WithMany()
+                .HasForeignKey(r => r.JobId);
+
+            modelBuilder.Entity<Stage>()
+                .Property(e => e.Path)
+                .HasConversion(
+                    v => v.ToString(),
+                    v => StagePath.Parse(v));
+
+            modelBuilder.Entity<Request>()
+                .Property(e => e.Path)
+                .HasConversion(
+                    v => v.ToString(),
+                    v => StagePath.Parse(v));
+        }
+    }
+```
+## `EFDbContextFactory`
+Is used to create instances of the DbContext.
+```c#
+    public class DbContextFactory : EFDbContextFactory
+    {
+        public override DbContext Create() =>
+            new Context();
+    }
+```
